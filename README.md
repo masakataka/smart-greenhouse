@@ -3,6 +3,7 @@
 Тема: **Smart greenhouse — soil moisture sensor, pump, data log** (Advanced, grade 5).
 
 ### ▶ Проект в Wokwi: <https://wokwi.com/projects/482809413145390081>
+### 📂 GitHub: <https://github.com/masakataka/smart-greenhouse>
 
 Умная теплица на Arduino Uno в симуляторе **Wokwi**: измеряет влажность почвы, температуру и влажность воздуха, сама включает насос, показывает данные на LCD, пишет лог в CSV и защищает растения от поломок датчика и насоса.
 
@@ -167,7 +168,7 @@ time_s,temp_c,humidity_pct,soil_raw,soil_pct,pump,state
 
 ## 4. Git
 
-Ссылка на репозиторий: `https://github.com/<username>/smart-greenhouse` ← вставить после `git push`.
+Ссылка на репозиторий: <https://github.com/masakataka/smart-greenhouse>
 
 ---
 
