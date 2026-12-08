@@ -3,44 +3,229 @@
   "author": "Capstone — Smart Greenhouse",
   "editor": "wokwi",
   "parts": [
-    { "type": "wokwi-arduino-uno", "id": "uno", "top": 150, "left": 0, "attrs": {} },
-    { "type": "wokwi-dht22", "id": "dht1", "top": -90, "left": 30, "attrs": { "temperature": "24", "humidity": "45" } },
-    { "type": "wokwi-potentiometer", "id": "pot1", "top": -70, "left": 170, "attrs": { "value": "600" } },
-    { "type": "wokwi-lcd1602", "id": "lcd1", "top": -90, "left": 330, "attrs": { "pins": "i2c" } },
-    { "type": "wokwi-relay-module", "id": "relay1", "top": 170, "left": 380, "attrs": {} },
-    { "type": "wokwi-led", "id": "ledPump", "top": 120, "left": 560, "attrs": { "color": "blue", "label": "PUMP" } },
-    { "type": "wokwi-resistor", "id": "r1", "top": 230, "left": 540, "rotate": 90, "attrs": { "value": "220" } },
-    { "type": "wokwi-led", "id": "ledAlarm", "top": 330, "left": 380, "attrs": { "color": "red", "label": "ALARM" } },
-    { "type": "wokwi-resistor", "id": "r2", "top": 420, "left": 360, "rotate": 0, "attrs": { "value": "220" } }
+    {
+      "type": "wokwi-arduino-uno",
+      "id": "uno",
+      "top": 110,
+      "left": 0,
+      "attrs": {},
+      "rotate": 0
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht1",
+      "top": -110,
+      "left": 10,
+      "attrs": {
+        "temperature": "24",
+        "humidity": "45"
+      },
+      "rotate": 0
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot1",
+      "top": -90,
+      "left": 130,
+      "attrs": {
+        "value": "600"
+      },
+      "rotate": 0
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd1",
+      "top": -110,
+      "left": 260,
+      "attrs": {
+        "pins": "i2c"
+      },
+      "rotate": 0
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay1",
+      "top": 150,
+      "left": 300,
+      "attrs": {},
+      "rotate": 0
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledPump",
+      "top": 20,
+      "left": 440,
+      "attrs": {
+        "color": "blue",
+        "label": "PUMP"
+      },
+      "rotate": 0
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 90,
+      "left": 420,
+      "rotate": 90,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledAlarm",
+      "top": 250,
+      "left": 330,
+      "attrs": {
+        "color": "red",
+        "label": "ALARM"
+      },
+      "rotate": 0
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r2",
+      "top": 330,
+      "left": 300,
+      "rotate": 0,
+      "attrs": {
+        "value": "220"
+      }
+    }
   ],
   "connections": [
-    [ "uno:TX", "$serialMonitor:RX", "", [] ],
-    [ "uno:RX", "$serialMonitor:TX", "", [] ],
-
-    [ "dht1:VCC", "uno:5V", "red", [] ],
-    [ "dht1:GND", "uno:GND.2", "black", [] ],
-    [ "dht1:SDA", "uno:2", "green", [] ],
-
-    [ "pot1:VCC", "uno:5V", "red", [] ],
-    [ "pot1:GND", "uno:GND.2", "black", [] ],
-    [ "pot1:SIG", "uno:A0", "orange", [] ],
-
-    [ "lcd1:VCC", "uno:5V", "red", [] ],
-    [ "lcd1:GND", "uno:GND.2", "black", [] ],
-    [ "lcd1:SDA", "uno:A4", "blue", [] ],
-    [ "lcd1:SCL", "uno:A5", "purple", [] ],
-
-    [ "relay1:VCC", "uno:5V", "red", [] ],
-    [ "relay1:GND", "uno:GND.3", "black", [] ],
-    [ "relay1:IN", "uno:7", "yellow", [] ],
-    [ "relay1:COM", "uno:5V", "red", [] ],
-    [ "relay1:NO", "r1:1", "blue", [] ],
-    [ "r1:2", "ledPump:A", "blue", [] ],
-    [ "ledPump:C", "uno:GND.3", "black", [] ],
-
-    [ "uno:9", "r2:1", "red", [] ],
-    [ "r2:2", "ledAlarm:A", "red", [] ],
-    [ "ledAlarm:C", "uno:GND.1", "black", [] ]
+    [
+      "uno:TX",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "uno:RX",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "dht1:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "dht1:GND",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "dht1:SDA",
+      "uno:2",
+      "green",
+      []
+    ],
+    [
+      "pot1:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "pot1:GND",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "pot1:SIG",
+      "uno:A0",
+      "orange",
+      []
+    ],
+    [
+      "lcd1:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "lcd1:GND",
+      "uno:GND.2",
+      "black",
+      []
+    ],
+    [
+      "lcd1:SDA",
+      "uno:A4",
+      "blue",
+      []
+    ],
+    [
+      "lcd1:SCL",
+      "uno:A5",
+      "purple",
+      []
+    ],
+    [
+      "relay1:VCC",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "relay1:GND",
+      "uno:GND.3",
+      "black",
+      []
+    ],
+    [
+      "relay1:IN",
+      "uno:7",
+      "yellow",
+      []
+    ],
+    [
+      "relay1:COM",
+      "uno:5V",
+      "red",
+      []
+    ],
+    [
+      "relay1:NO",
+      "r1:1",
+      "blue",
+      []
+    ],
+    [
+      "r1:2",
+      "ledPump:A",
+      "blue",
+      []
+    ],
+    [
+      "ledPump:C",
+      "uno:GND.3",
+      "black",
+      []
+    ],
+    [
+      "uno:9",
+      "r2:1",
+      "red",
+      []
+    ],
+    [
+      "r2:2",
+      "ledAlarm:A",
+      "red",
+      []
+    ],
+    [
+      "ledAlarm:C",
+      "uno:GND.1",
+      "black",
+      []
+    ]
   ],
   "dependencies": {}
 }

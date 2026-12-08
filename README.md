@@ -2,6 +2,8 @@
 
 Тема: **Smart greenhouse — soil moisture sensor, pump, data log** (Advanced, grade 5).
 
+### ▶ Проект в Wokwi: <https://wokwi.com/projects/482809413145390081>
+
 Умная теплица на Arduino Uno в симуляторе **Wokwi**: измеряет влажность почвы, температуру и влажность воздуха, сама включает насос, показывает данные на LCD, пишет лог в CSV и защищает растения от поломок датчика и насоса.
 
 | Требование | Где в проекте |
@@ -27,17 +29,19 @@
 | Красный LED + 220 Ω | **актуатор** — сигнал тревоги | D9 |
 | LCD 1602 (I2C, 0x27) | дисплей | SDA → A4, SCL → A5 |
 
-**Ссылка на схему в Wokwi:** `https://wokwi.com/projects/XXXXXXXXX` ← вставить свою (см. «Как запустить»).
+**Ссылка на схему в Wokwi:** <https://wokwi.com/projects/482809413145390081> — открыть и нажать ▶ (зелёная кнопка).
 
-**Скриншот схемы:** `docs/schematic.png` ← сделать скриншот в Wokwi и положить сюда.
+**Скриншот схемы** (идёт полив: почва 14 %, синий LED «насос» горит, на LCD — WATERING):
 
-### Как запустить в Wokwi
+![Wokwi schematic](docs/schematic.jpg)
+
+### Как собрать заново (если нужна своя копия)
 1. Открыть <https://wokwi.com> → **New Project → Arduino Uno**.
 2. Вкладка `sketch.ino` — вставить код из [`wokwi/sketch.ino`](wokwi/sketch.ino).
 3. Вкладка `diagram.json` — заменить всё содержимым [`wokwi/diagram.json`](wokwi/diagram.json).
 4. **Library Manager** (или файл `libraries.txt`) → добавить `DHT sensor library`, `Adafruit Unified Sensor`, `LiquidCrystal I2C`.
 5. ▶ Start. Крутить **потенциометр** = менять влажность почвы, кликнуть на **DHT22** = менять температуру/влажность воздуха.
-6. **Save** → скопировать ссылку на проект в этот README.
+6. **Save** → появится ссылка на проект.
 
 Что проверить в симуляции:
 - потенциометр влево (почва < 30 %) → синий LED (насос) загорается;
@@ -93,7 +97,7 @@ flowchart TD
     F & I & W & I2 & I3 & R & W2 & I4 & R2 --> L[Show on LCD + log CSV]
     L --> Z[wait 1 s] --> C
 ```
-> Для draw.io: **Arrange → Insert → Advanced → Mermaid** и вставить этот код — получится редактируемая схема. Экспорт сохранить в `docs/flowchart.png`.
+> Для draw.io: **Arrange → Insert → Advanced → Mermaid** и вставить этот код — получится редактируемая схема. GitHub рисует эти схемы прямо в README.
 
 ### State diagram
 ```mermaid
@@ -147,6 +151,8 @@ time_s,temp_c,humidity_pct,soil_raw,soil_pct,pump,state
   pip install matplotlib
   python python/plot.py data/java_sim_log.csv
   ```
+  ![Graph](data/java_sim_log.png)
+
   Рисует влажность почвы с порогами 30/60 %, температуру и влажность воздуха, состояние насоса; оранжевым отмечен REST, красным — FAULT. Картинка сохраняется рядом с CSV (`data/java_sim_log.png`).
 
 ---
@@ -197,6 +203,6 @@ smart-greenhouse/
 │   └── libraries.txt    # библиотеки
 ├── java/Greenhouse.java # бонус: логика + симуляция на Java
 ├── python/plot.py       # график из CSV
-├── data/java_sim_log.csv
-└── docs/                # скриншоты схемы и flowchart (добавить)
+├── data/java_sim_log.csv + .png  # пример лога и график
+└── docs/schematic.jpg   # скриншот схемы из Wokwi
 ```

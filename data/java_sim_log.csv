@@ -1,5 +1,5 @@
 time_s,temp_c,humidity_pct,soil_raw,soil_pct,pump,state
-0,24.0,45.0,460,44,0,IDLE
+0,24.0,50.0,460,44,0,IDLE
 1,24.0,50.0,455,44,0,IDLE
 2,24.1,49.9,450,43,0,IDLE
 3,24.2,49.9,445,43,0,IDLE

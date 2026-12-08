@@ -81,7 +81,7 @@ public class Greenhouse {
         GreenhouseController ctrl = new GreenhouseController();
         double soil = 45.0;          // real soil moisture, %
         double temp = 24.0;
-        double humidity = 45.0;
+        double humidity = 50.0;
 
         new java.io.File("data").mkdirs();
         try (PrintWriter csv = new PrintWriter(new FileWriter("data/java_sim_log.csv"))) {
