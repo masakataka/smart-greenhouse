@@ -75,6 +75,12 @@
 ```
 
 ### Flowchart
+
+![Flowchart](docs/flowchart.png)
+
+Редактируемая версия для draw.io: [`docs/flowchart.drawio`](docs/flowchart.drawio) (app.diagrams.net → File → Open from → Device).
+
+Та же логика в виде Mermaid-кода:
 ```mermaid
 flowchart TD
     A([Start]) --> B[Setup: pump OFF, LCD, DHT22]
@@ -114,6 +120,8 @@ stateDiagram-v2
 ```
 
 ### Truth table
+
+![Truth table](docs/truth_table.png)
 
 Входы: **F** — неисправность датчика, **D** — почва сухая (< 30 %), **W** — почва влажная (≥ 60 %), **T** — насос уже работал ≥ 10 с.
 Выходы: **Pump** — насос, **Alarm** — красный LED. (D и W одновременно = 1 невозможно.)
@@ -204,5 +212,10 @@ smart-greenhouse/
 ├── java/Greenhouse.java # бонус: логика + симуляция на Java
 ├── python/plot.py       # график из CSV
 ├── data/java_sim_log.csv + .png  # пример лога и график
-└── docs/schematic.jpg   # скриншот схемы из Wokwi
+└── docs/
+    ├── schematic.jpg      # скриншот схемы из Wokwi
+    ├── flowchart.png      # блок-схема
+    ├── flowchart.drawio   # блок-схема для draw.io
+    ├── truth_table.png    # таблица истинности
+    └── make_diagrams.py   # рисует эти три файла
 ```
