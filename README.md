@@ -1,82 +1,82 @@
-# 🌱 Smart Greenhouse — умная теплица
+# 🌱 Smart Greenhouse
 
-**Capstone project · IEMIT / EEAIR · тема Advanced (grade 5): Smart greenhouse — soil moisture sensor, pump, data log**
+**Capstone project · IEMIT / EEAIR · Advanced topic (grade 5): Smart greenhouse — soil moisture sensor, pump, data log**
 
 | | |
 |---|---|
-| ▶ **Проект в Wokwi** | <https://wokwi.com/projects/482809413145390081> |
+| ▶ **Wokwi project** | <https://wokwi.com/projects/482809413145390081> |
 | 📂 **GitHub** | <https://github.com/masakataka/smart-greenhouse> |
 
-**Идея:** растение поливается само. Arduino каждую секунду измеряет влажность почвы; если земля сухая, включает насос, а когда земля намокла — выключает. Заодно меряет температуру и влажность воздуха, показывает всё на экране, ведёт журнал данных и защищает растение от потопа, если что-то сломается.
+**Idea:** the plant waters itself. Every second the Arduino measures the soil moisture. If the soil is dry, it turns the pump on; when the soil is wet enough, it turns the pump off. It also measures air temperature and humidity, shows everything on a display, keeps a data log and protects the plant from flooding if something breaks.
 
 ---
 
-## 1. Схема проекта (Hardware)
+## 1. Hardware (schematic)
 
-![Схема в Wokwi](docs/schematic.jpg)
+![Wokwi schematic](docs/schematic.jpg)
 
-*На скриншоте идёт полив: влажность почвы 14 %, горит синий светодиод «PUMP», на экране — `Soil:14% WATERING`.*
+*The screenshot shows watering in progress: soil moisture is 14 %, the blue "PUMP" LED is on, and the display shows `Soil:14% WATERING`.*
 
-| Деталь | Что делает | Куда подключена |
+| Part | What it does | Connected to |
 |---|---|---|
-| **Arduino Uno** | микроконтроллер — «мозг», выполняет программу | — |
-| **DHT22** | датчик температуры и влажности воздуха | пин D2 |
-| **Потенциометр** | датчик влажности почвы (в Wokwi нет такого датчика, поэтому его роль играет ручка: повернул — почва «высохла» или «намокла») | пин A0 (аналоговый вход, 0…1023) |
-| **Реле** | электронный выключатель насоса: слабый сигнал Arduino включает мощную нагрузку | пин D7 |
-| **Синий светодиод «PUMP»** | изображает насос: горит = насос качает воду | через реле |
-| **Красный светодиод «ALARM»** | сигнал тревоги | пин D9 |
-| **LCD 1602 (I2C)** | экран: показывает температуру, влажность и режим работы | SDA → A4, SCL → A5 |
+| **Arduino Uno** | the microcontroller — the "brain" that runs the program | — |
+| **DHT22** | air temperature and humidity sensor | pin D2 |
+| **Potentiometer** | soil moisture sensor (Wokwi has no soil sensor, so a knob plays its role: turning it makes the soil "dry" or "wet") | pin A0 (analog input, 0…1023) |
+| **Relay module** | an electronic switch for the pump: a weak Arduino signal switches a powerful load | pin D7 |
+| **Blue LED "PUMP"** | represents the pump: on = the pump is running | through the relay |
+| **Red LED "ALARM"** | alarm signal | pin D9 |
+| **LCD 1602 (I2C)** | display: shows temperature, humidity and the current mode | SDA → A4, SCL → A5 |
 
-Датчики: DHT22 и датчик почвы. Исполнительные устройства (actuators): насос через реле и светодиод тревоги.
+**Sensors:** DHT22 and the soil moisture sensor. **Actuators:** the pump (through the relay) and the alarm LED.
 
-**Как проверить в Wokwi:** открыть ссылку → нажать зелёную кнопку ▶ → крутить потенциометр:
-- влево (почва < 30 %) → насос включается;
-- вправо (почва ≥ 60 %) → насос выключается;
-- если держать почву сухой больше 10 секунд → насос сам выключается и горит красный светодиод;
-- до упора в край → на экране `SENSOR FAULT!`, красный светодиод мигает, насос выключен.
+**How to test it in Wokwi:** open the link → press the green ▶ button → turn the potentiometer:
+- to the left (soil < 30 %) → the pump turns on;
+- to the right (soil ≥ 60 %) → the pump turns off;
+- keep the soil dry for more than 10 seconds → the pump stops by itself and the red LED turns on;
+- all the way to the end → the display shows `SENSOR FAULT!`, the red LED blinks, the pump is off.
 
-Кликнув на DHT22 во время симуляции, можно поменять температуру и влажность воздуха.
+Clicking on the DHT22 during the simulation lets you change the air temperature and humidity.
 
 ---
 
-## 2. Логика проекта (Logic)
+## 2. Logic
 
-Программа работает как **машина состояний**: в каждый момент система находится в одном из четырёх режимов.
+The program works as a **state machine**: at every moment the system is in one of four modes (states).
 
-| Режим | Что происходит | Насос | Тревога |
+| State | What happens | Pump | Alarm |
 |---|---|:-:|:-:|
-| **IDLE** — ожидание | почва в норме, система просто следит | выкл | выкл |
-| **WATERING** — полив | почва сухая, идёт полив | **вкл** | выкл |
-| **REST** — пауза | насос работал 10 с, а почва не намокла (пустой бак? сорвало шланг?). Насос отдыхает 30 с | выкл | горит |
-| **FAULT** — неисправность | датчик почвы выдаёт невозможное значение (обрыв или замыкание провода) | выкл | мигает |
+| **IDLE** | the soil is fine, the system just monitors it | off | off |
+| **WATERING** | the soil is dry, watering is in progress | **on** | off |
+| **REST** | the pump ran for 10 s but the soil did not get wet (empty tank? broken hose?). The pump rests for 30 s | off | on |
+| **FAULT** | the soil sensor returns an impossible value (broken or shorted wire) | off | blinking |
 
-**Главные правила:**
-1. Почва **меньше 30 %** → начать полив.
-2. Почва **60 % и больше** → остановить полив.
-3. Между 30 и 60 % насос **не меняет** своё состояние — это **гистерезис**. Без него насос около одного порога щёлкал бы «вкл-выкл» каждую секунду и быстро сломался бы.
-4. Насос **не работает дольше 10 секунд подряд** → режим REST на 30 секунд.
-5. Значение датчика **меньше 10 или больше 1013** (из 1023) → режим FAULT: датчик сломан, поливать нельзя.
+**Main rules:**
+1. Soil **below 30 %** → start watering.
+2. Soil **60 % or more** → stop watering.
+3. Between 30 % and 60 % the pump **keeps** its previous state — this is **hysteresis**. Without it, the pump would switch on and off every second around a single threshold and would wear out quickly.
+4. The pump **never runs longer than 10 seconds** in a row → REST mode for 30 seconds.
+5. A sensor value **below 10 or above 1013** (out of 1023) → FAULT mode: the sensor is broken, watering is not allowed.
 
-**Псевдокод:**
+**Pseudocode:**
 ```
-каждую 1 секунду:
-    прочитать температуру T, влажность воздуха H и датчик почвы raw (0..1023)
-    soil = raw * 100 / 1023                       // перевод в проценты
+every 1 second:
+    read temperature T, air humidity H and soil sensor raw (0..1023)
+    soil = raw * 100 / 1023                        // convert to percent
 
-    если raw < 10 или raw > 1013:  режим = FAULT  // датчик сломан
-    иначе:
-        FAULT     → IDLE                          // датчик снова в порядке
-        IDLE      → WATERING, если soil < 30 %
-        WATERING  → IDLE, если soil ≥ 60 %
-                  → REST, если насос работает ≥ 10 с
-        REST      → IDLE, если прошло 30 с
+    if raw < 10 or raw > 1013:  state = FAULT      // sensor is broken
+    else:
+        FAULT     → IDLE                           // sensor is OK again
+        IDLE      → WATERING, if soil < 30 %
+        WATERING  → IDLE,     if soil ≥ 60 %
+                  → REST,     if the pump has been on ≥ 10 s
+        REST      → IDLE,     if 30 s have passed
 
-    насос  = ВКЛ только в режиме WATERING
-    тревога: мигает в FAULT, горит в REST
-    вывести данные на экран и строку CSV в журнал
+    pump  = ON only in WATERING
+    alarm = blinking in FAULT, on in REST
+    show the data on the LCD and print a CSV line to the log
 ```
 
-Диаграмма переходов между режимами:
+State transition diagram:
 ```mermaid
 stateDiagram-v2
     [*] --> IDLE
@@ -90,109 +90,109 @@ stateDiagram-v2
     FAULT --> IDLE: sensor OK
 ```
 
-Код программы: [`wokwi/sketch.ino`](wokwi/sketch.ino).
+Program code: [`wokwi/sketch.ino`](wokwi/sketch.ino).
 
 ---
 
-## 3. Блок-схема (Flowchart)
+## 3. Flowchart
 
-![Блок-схема](docs/flowchart.png)
+![Flowchart](docs/flowchart.png)
 
-Как читать: овал — начало, прямоугольник — действие, **ромб — вопрос** (условие). Из ромба вправо (**yes**) — выполняется действие, вниз (**no**) — переходим к следующей проверке. Проверки идут по важности: сначала безопасность (сломан ли датчик, отдыхает ли насос), потом полив. В конце данные выводятся на экран и в журнал, и через 1 секунду цикл повторяется (стрелка слева возвращает к чтению датчиков).
+How to read it: the oval is the start, a rectangle is an action, a **diamond is a question** (condition). From a diamond, **yes** goes to the right — an action is performed; **no** goes down — to the next check. The checks are ordered by importance: safety first (is the sensor broken? is the pump resting?), then watering. At the end the data is shown on the display and written to the log, and after 1 second the loop repeats (the arrow on the left goes back to reading the sensors).
 
-Файл для draw.io: [`docs/flowchart.drawio`](docs/flowchart.drawio) (app.diagrams.net → File → Open from → Device).
-
----
-
-## 4. Таблица истинности (Truth table)
-
-![Таблица истинности](docs/truth_table.png)
-
-**Входы** (условия, 1 = да, 0 = нет):
-- **F** — датчик почвы неисправен;
-- **D** — почва сухая (< 30 %);
-- **W** — почва влажная (≥ 60 %);
-- **T** — насос работает уже 10 секунд или дольше.
-
-**Выходы:** следующий режим, **Pump** (насос: 1 = вкл) и **Alarm** (тревога).
-
-**x** — значение не важно. Например, первая строка: если датчик сломан (F = 1), то неважно, что показывают остальные входы, — насос выключается, тревога мигает. D и W не могут одновременно быть 1 (почва не бывает одновременно сухой и мокрой).
-
-Почему в таблице есть столбец «Current state»: выход зависит не только от входов, но и от текущего режима. При почве 45 % насос может быть и включён (идёт полив, ещё не дошли до 60 %), и выключен (ждём, пока высохнет до 30 %). Это и есть гистерезис.
+draw.io file: [`docs/flowchart.drawio`](docs/flowchart.drawio) (app.diagrams.net → File → Open from → Device).
 
 ---
 
-## 5. Данные (Data)
+## 4. Truth table
 
-Каждую секунду Arduino отправляет в Serial Monitor строку в формате **CSV** (значения через запятую — открывается в Excel):
+![Truth table](docs/truth_table.png)
+
+**Inputs** (conditions, 1 = yes, 0 = no):
+- **F** — the soil sensor is faulty;
+- **D** — the soil is dry (< 30 %);
+- **W** — the soil is wet (≥ 60 %);
+- **T** — the pump has been running for 10 seconds or longer.
+
+**Outputs:** the next state, **Pump** (1 = on) and **Alarm**.
+
+**x** means "doesn't matter". For example, the first row: if the sensor is broken (F = 1), the other inputs don't matter — the pump turns off and the alarm blinks. D and W can never both be 1 (the soil cannot be dry and wet at the same time).
+
+Why the table has a "Current state" column: the output depends not only on the inputs but also on the current mode. At 45 % soil moisture the pump can be on (watering, not yet at 60 %) or off (waiting until the soil dries to 30 %). This is hysteresis.
+
+---
+
+## 5. Data
+
+Every second the Arduino sends a line to the Serial Monitor in **CSV** format (comma-separated values — opens in Excel):
 ```
 time_s,temp_c,humidity_pct,soil_raw,soil_pct,pump,state
 12,24.0,45.0,286,27,1,WATERING
 ```
-время (с), температура (°C), влажность воздуха (%), сырое значение датчика почвы (0–1023), влажность почвы (%), насос (0/1), режим.
+time (s), temperature (°C), air humidity (%), raw soil sensor value (0–1023), soil moisture (%), pump (0/1), state.
 
-График журнала строит программа на Python [`python/plot.py`](python/plot.py):
+The graph is drawn by a Python program, [`python/plot.py`](python/plot.py):
 
-![График](data/java_sim_log.png)
+![Graph](data/java_sim_log.png)
 
-- **Верхний график** — влажность почвы. Пунктиры — пороги 30 % (начать полив) и 60 % (закончить). Видно, как почва медленно сохнет и быстро намокает при поливе. Оранжевым отмечен REST (пустой бак, полив не помогает), красным — FAULT (датчик сломан, значение упало в 0).
-- **Средний** — температура и влажность воздуха.
-- **Нижний** — насос: ON / OFF.
+- **Top chart** — soil moisture. The dashed lines are the thresholds 30 % (start watering) and 60 % (stop). You can see the soil drying slowly and getting wet quickly during watering. Orange marks REST (empty tank, watering doesn't help), red marks FAULT (the sensor broke and the value dropped to 0).
+- **Middle chart** — air temperature and humidity.
+- **Bottom chart** — the pump: ON / OFF.
 
-Пример журнала: [`data/java_sim_log.csv`](data/java_sim_log.csv). Запуск: `pip install matplotlib`, затем `python python/plot.py data/java_sim_log.csv`.
+Example log: [`data/java_sim_log.csv`](data/java_sim_log.csv). To run: `pip install matplotlib`, then `python python/plot.py data/java_sim_log.csv`.
 
 ---
 
-## 6. Этика и безопасность (Ethics and safety)
+## 6. Ethics and safety
 
-**Что будет, если датчик сломается и насос зальёт растения?**
-- При обрыве или замыкании провода датчик выдаёт крайнее значение (0 или 1023). Простая программа решила бы «почва сухая» и лила бы воду бесконечно. В моём проекте такие значения распознаются как **неисправность (FAULT)**: насос выключается, тревога мигает, на экране `SENSOR FAULT!`.
-- **Ограничение времени полива:** насос не работает дольше 10 секунд подряд. Если почва не намокает (пустой бак, сорвало шланг, датчик «завис»), система уходит в паузу и включает тревогу. Так не будет потопа, и насос не сгорит, работая без воды.
-- **Безопасное состояние по умолчанию:** при включении и при любой ошибке насос выключен. Включить его может только явное решение программы.
-- **Электробезопасность:** насос подключается только через реле, электроника отделена от воды, Arduino работает от безопасного низкого напряжения.
-- **Ограничение проекта:** полностью сухая почва (0 %) и оборванный провод дают одинаковое значение. Реальный датчик в сухой земле не показывает ровно 0, поэтому порог 10 даёт запас. В настоящей теплице лучше поставить второй датчик или датчик уровня воды в баке.
+**What happens if the sensor breaks and the pump floods the plants?**
+- If the wire breaks or shorts, the sensor gives an extreme value (0 or 1023). A simple program would decide "the soil is dry" and keep pumping water forever. In my project such values are detected as a **fault (FAULT)**: the pump turns off, the alarm blinks and the display shows `SENSOR FAULT!`.
+- **Watering time limit:** the pump never runs longer than 10 seconds in a row. If the soil does not get wet (empty tank, broken hose, stuck sensor), the system pauses and turns on the alarm. This prevents flooding and keeps the pump from burning out by running dry.
+- **Safe default state:** at start-up and on any error the pump is off. Only an explicit decision of the program can turn it on.
+- **Electrical safety:** the pump is connected only through a relay, the electronics are kept away from water, and the Arduino runs on safe low voltage.
+- **Limitation:** completely dry soil (0 %) and a broken wire give the same value. A real sensor in dry soil does not read exactly 0, so the threshold of 10 gives a margin. In a real greenhouse it would be better to add a second sensor or a water level sensor in the tank.
 
-**Кто отвечает за данные?**
-- Данные принадлежат владельцу теплицы. В журнале нет личной информации — только показания датчиков и время.
-- Если журнал отправляется в интернет, владелец должен знать, куда и зачем, и иметь возможность его удалить.
-- Автоматика помогает, но не заменяет человека: ответственность за растения остаётся на владельце. Поэтому система не молчит, а сообщает о проблеме сигналом тревоги.
-- Экономия воды: гистерезис и ограничение времени не дают лить воду зря.
+**Who is responsible for the data?**
+- The data belongs to the greenhouse owner. The log contains no personal information — only sensor readings and time.
+- If the log is sent to the internet, the owner must know where and why, and be able to delete it.
+- Automation helps but does not replace a person: the owner is still responsible for the plants. That is why the system does not stay silent — it reports problems with an alarm.
+- Saving water: hysteresis and the time limit prevent wasting water.
 
 ---
 
 ## 7. Git
 
-Весь проект хранится в репозитории: <https://github.com/masakataka/smart-greenhouse>
+The whole project is stored in the repository: <https://github.com/masakataka/smart-greenhouse>
 
 ```
 smart-greenhouse/
 ├── wokwi/
-│   ├── sketch.ino          # программа Arduino
-│   ├── diagram.json        # схема для Wokwi
-│   └── libraries.txt       # библиотеки (DHT, LCD)
+│   ├── sketch.ino          # Arduino program
+│   ├── diagram.json        # Wokwi circuit
+│   └── libraries.txt       # libraries (DHT, LCD)
 ├── docs/
-│   ├── schematic.jpg       # скриншот схемы
-│   ├── flowchart.png       # блок-схема
-│   ├── flowchart.drawio    # блок-схема для draw.io
-│   ├── truth_table.png     # таблица истинности
-│   └── make_diagrams.py    # рисует блок-схему и таблицу
+│   ├── schematic.jpg       # schematic screenshot
+│   ├── flowchart.png       # flowchart
+│   ├── flowchart.drawio    # flowchart for draw.io
+│   ├── truth_table.png     # truth table
+│   └── make_diagrams.py    # draws the flowchart and the table
 ├── data/
-│   ├── java_sim_log.csv    # журнал данных
-│   └── java_sim_log.png    # график
-├── python/plot.py          # построение графика
-└── java/Greenhouse.java    # бонус: логика на Java
+│   ├── java_sim_log.csv    # data log
+│   └── java_sim_log.png    # graph
+├── python/plot.py          # plots the graph
+└── java/Greenhouse.java    # bonus: the logic in Java
 ```
 
 ---
 
-## 8. Бонус: Java
+## 8. Bonus: Java
 
-[`java/Greenhouse.java`](java/Greenhouse.java) — тот же псевдокод, написанный на Java.
+[`java/Greenhouse.java`](java/Greenhouse.java) is the same pseudocode written in Java.
 
-- Класс **`GreenhouseController`** — та же логика, что и в Arduino: 4 режима, те же пороги 30 / 60 %, 10 с и 30 с.
-- Метод **`main`** — симуляция теплицы на 180 секунд: почва сохнет, насос поливает. На 95–130 с бак пустой (проверка режима REST), на 160–165 с ломается датчик (проверка FAULT). Результат сохраняется в `data/java_sim_log.csv` в том же формате, что и у Arduino. Из этого файла и построен график выше.
+- The **`GreenhouseController`** class has the same logic as the Arduino: 4 states, the same thresholds 30 / 60 %, 10 s and 30 s.
+- The **`main`** method simulates the greenhouse for 180 seconds: the soil dries, the pump waters it. From 95 to 130 s the tank is empty (tests REST), from 160 to 165 s the sensor breaks (tests FAULT). The result is saved to `data/java_sim_log.csv` in the same format as the Arduino log. The graph above is built from this file.
 
-Запуск из папки проекта:
+Run from the project folder:
 ```
 javac -d java/out java/Greenhouse.java
 java -cp java/out Greenhouse
