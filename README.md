@@ -189,7 +189,7 @@ smart-greenhouse/
 
 [`java/Greenhouse.java`](java/Greenhouse.java) is the same pseudocode written in Java.
 
-- The **`GreenhouseController`** class has the same logic as the Arduino: 4 states, the same thresholds 30 / 60 %, 10 s and 30 s.
+- The **`step`** method has the same logic as the Arduino, written with simple if / else: 4 states, the same thresholds 30 / 60 %, 10 s and 30 s.
 - The **`main`** method simulates the greenhouse for 180 seconds: the soil dries, the pump waters it. From 95 to 130 s the tank is empty (tests REST), from 160 to 165 s the sensor breaks (tests FAULT). The result is saved to `data/java_sim_log.csv` in the same format as the Arduino log. The graph above is built from this file.
 
 Run from the project folder:
